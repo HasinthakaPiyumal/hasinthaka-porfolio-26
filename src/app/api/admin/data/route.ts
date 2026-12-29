@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
+import { requireAdmin } from "@/lib/admin-auth";
 import { getPortfolioDataAsync, savePortfolioDataAsync } from "@/lib/data";
 import { revalidatePath } from "next/cache";
 
@@ -13,17 +13,16 @@ const noCacheHeaders = {
 };
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const data = await getPortfolioDataAsync();
   return NextResponse.json(data, { headers: noCacheHeaders });
 }
 
 export async function POST(request: Request) {
-  const cookieStore = await cookies();
-  const session = cookieStore.get("admin_session");
-
-  if (!session || session.value !== "authenticated") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: noCacheHeaders });
-  }
+  const denied = await requireAdmin();
+  if (denied) return denied;
 
   try {
     const body = await request.json();

@@ -65,6 +65,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       const json = await res.json();
       if (res.ok && json.success) {
         setIsAuthenticated(true);
+        loadProfileImage();
       } else {
         setLoginError(json.message || "Invalid password");
       }

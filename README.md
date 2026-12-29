@@ -43,9 +43,9 @@ await getHash("MyNewSecretPassword123");
 Open `.env.local` in the project root and set `ADMIN_PASSWORD_HASH` to your generated 64-character SHA-256 hash:
 
 ```env
-ADMIN_PASSWORD_HASH="8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918"
+ADMIN_PASSWORD_HASH="<your 64-character SHA-256 hash>"
 ```
-*(Note: The default hash above corresponds to password: `admin123`)*
+*(If unset, local development accepts the password `admin`. Production has no default: login stays disabled until a private hash is set.)*
 
 #### For Production (Vercel Deployment):
 1. Go to your project on **Vercel Dashboard**.
@@ -54,6 +54,8 @@ ADMIN_PASSWORD_HASH="8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab44
    - **Key**: `ADMIN_PASSWORD_HASH`
    - **Value**: `<Your 64-character SHA-256 Hash>`
 4. Click **Save** and redeploy your project.
+
+Use a long, unique password. Changing it signs out every existing admin session.
 
 ---
 

@@ -3,8 +3,12 @@ import { put } from "@vercel/blob";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import sharp from "sharp";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export async function POST(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
@@ -23,8 +27,8 @@ export async function POST(request: Request) {
         .webp({ quality: 85, effort: 4 })
         .toBuffer();
     } catch (conversionError) {
-      console.warn("Sharp WebP conversion fallback:", conversionError);
-      webpBuffer = inputBuffer;
+      console.warn("Rejected upload that is not a readable image:", conversionError);
+      return NextResponse.json({ error: "File is not a supported image" }, { status: 400 });
     }
 
     // Replace extension with .webp
