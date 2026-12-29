@@ -1,9 +1,5 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { Target, Code2, Rocket, TrendingUp, ArrowRight, Wrench, Layers } from "lucide-react";
-import { motion } from "framer-motion";
-import type { ApproachPillar, TechCategory } from "@/lib/data";
+import { Target, Code2, Rocket, TrendingUp, ArrowRight, Wrench } from "lucide-react";
+import type { ApproachAndToolsConfig, ApproachPillar, TechCategory } from "@/lib/data";
 import { getTechItem } from "@/components/TechIcons";
 
 const defaultPillars: ApproachPillar[] = [
@@ -20,42 +16,15 @@ const defaultTechCategories: TechCategory[] = [
   { title: "AI & Data Tools", tools: ["TensorFlow Lite", "NetworkX", "Scikit-Learn", "Vector DB (RAG)"] }
 ];
 
-export function renderToolIcon(name: string) {
+function renderToolIcon(name: string) {
   const item = getTechItem(name);
   const IconComp = item.icon;
   return <IconComp className="w-6 h-6" />;
 }
 
-export default function ApproachAndToolsSection() {
-  const [isPageVisible, setIsPageVisible] = useState(true);
-  const [pillars, setPillars] = useState<ApproachPillar[]>(defaultPillars);
-  const [categories, setCategories] = useState<TechCategory[]>(defaultTechCategories);
-
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      setIsPageVisible(document.visibilityState === "visible");
-    };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    fetch("/api/admin/data")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && data.approachAndTools) {
-          if (data.approachAndTools.pillars && data.approachAndTools.pillars.length > 0) {
-            setPillars(data.approachAndTools.pillars);
-          }
-          if (data.approachAndTools.techCategories && data.approachAndTools.techCategories.length > 0) {
-            setCategories(data.approachAndTools.techCategories);
-          }
-        }
-      })
-      .catch((err) => console.error("Error fetching approach & tools data:", err));
-
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, []);
+export default function ApproachAndToolsSection({ config }: { config?: ApproachAndToolsConfig }) {
+  const pillars = config?.pillars?.length ? config.pillars : defaultPillars;
+  const categories = config?.techCategories?.length ? config.techCategories : defaultTechCategories;
 
   // Map 4 pillars into items with icons
   const icons = [Target, Code2, Rocket, TrendingUp];
@@ -73,7 +42,7 @@ export default function ApproachAndToolsSection() {
   const uniqueTools = Array.from(new Set(rawToolsList));
   const toolList = uniqueTools.length > 0 ? uniqueTools : ["TypeScript", "React", "Python", "Go", "Java", "Next.js", "PostgreSQL", "Redis", "Docker"];
 
-  // Duplicate for smooth marquee looping
+  // Three copies; the marquee shifts by exactly one copy so the loop is seamless
   const marqueeTools = [...toolList, ...toolList, ...toolList];
   const halfLength = Math.ceil(toolList.length / 2);
   const row1Tools = toolList.slice(0, halfLength);
@@ -112,7 +81,7 @@ export default function ApproachAndToolsSection() {
                 <div className="space-y-1.5 sm:space-y-3">
                   <div className="flex items-center justify-between">
                     <IconComponent className="w-4 h-4 sm:w-5.5 sm:h-5.5 text-gray-200 group-hover:text-[#568f5e] transition-colors stroke-[1.8]" />
-                    <span className="text-[10px] sm:text-xs font-mono font-bold text-[#568f5e]/80">
+                    <span className="text-[10px] sm:text-xs font-mono font-bold text-[#568f5e]">
                       {item.num}
                     </span>
                   </div>
@@ -143,7 +112,7 @@ export default function ApproachAndToolsSection() {
             <Wrench size={14} className="text-[#568f5e]" />
             <span>TOOLS I USE</span>
           </h2>
-          <span className="text-xs font-mono text-gray-500">
+          <span className="text-xs font-mono text-gray-400">
             {toolList.length} active technologies
           </span>
         </div>
@@ -154,38 +123,30 @@ export default function ApproachAndToolsSection() {
           <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[#111111] to-transparent z-10 pointer-events-none" />
 
           {/* Row 1: Sliding Left */}
-          <motion.div
-            className="flex items-center gap-3 w-max"
-            animate={isPageVisible ? { x: ["0%", "-50%"] } : undefined}
-            transition={{ ease: "linear", duration: 18, repeat: Infinity }}
-          >
+          <div className="flex items-center w-max animate-marquee" style={{ animationDuration: "12s" }}>
             {mobileMarqueeRow1.map((toolName, idx) => (
               <div
                 key={`mobile-r1-${toolName}-${idx}`}
-                className="w-12 h-12 bg-[#161616] border border-[#242424] active:border-[#568f5e] rounded-xl flex items-center justify-center p-2 shrink-0 shadow-sm"
+                className="mr-3 w-12 h-12 bg-[#161616] border border-[#242424] active:border-[#568f5e] rounded-xl flex items-center justify-center p-2 shrink-0 shadow-sm"
                 title={toolName}
               >
                 {renderToolIcon(toolName)}
               </div>
             ))}
-          </motion.div>
+          </div>
 
           {/* Row 2: Sliding Right */}
-          <motion.div
-            className="flex items-center gap-3 w-max"
-            animate={isPageVisible ? { x: ["-50%", "0%"] } : undefined}
-            transition={{ ease: "linear", duration: 18, repeat: Infinity }}
-          >
+          <div className="flex items-center w-max animate-marquee [animation-direction:reverse]" style={{ animationDuration: "12s" }}>
             {mobileMarqueeRow2.map((toolName, idx) => (
               <div
                 key={`mobile-r2-${toolName}-${idx}`}
-                className="w-12 h-12 bg-[#161616] border border-[#242424] active:border-[#568f5e] rounded-xl flex items-center justify-center p-2 shrink-0 shadow-sm"
+                className="mr-3 w-12 h-12 bg-[#161616] border border-[#242424] active:border-[#568f5e] rounded-xl flex items-center justify-center p-2 shrink-0 shadow-sm"
                 title={toolName}
               >
                 {renderToolIcon(toolName)}
               </div>
             ))}
-          </motion.div>
+          </div>
         </div>
 
         {/* Desktop Infinite Smooth Sliding Marquee (>= md) */}
@@ -193,21 +154,17 @@ export default function ApproachAndToolsSection() {
           <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-[#111111] to-transparent z-10 pointer-events-none" />
           <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-[#111111] to-transparent z-10 pointer-events-none" />
 
-          <motion.div
-            className="flex items-center gap-4 w-max"
-            animate={isPageVisible ? { x: ["0%", "-50%"] } : undefined}
-            transition={{ ease: "linear", duration: 25, repeat: Infinity }}
-          >
+          <div className="flex items-center w-max animate-marquee" style={{ animationDuration: "17s" }}>
             {marqueeTools.map((toolName, idx) => (
               <div
                 key={`${toolName}-${idx}`}
-                className="w-14 h-14 aspect-square bg-[#161616] border border-[#242424] hover:border-[#568f5e]/60 rounded-xl flex items-center justify-center p-2 shrink-0 hover:scale-110 transition-transform duration-200 shadow-sm cursor-pointer"
+                className="mr-4 w-14 h-14 aspect-square bg-[#161616] border border-[#242424] hover:border-[#568f5e]/60 rounded-xl flex items-center justify-center p-2 shrink-0 hover:scale-110 transition-transform duration-200 shadow-sm cursor-pointer"
                 title={toolName}
               >
                 {renderToolIcon(toolName)}
               </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </div>
 

@@ -1,6 +1,3 @@
-"use client";
-
-import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Calendar } from "lucide-react";
 import SpotlightCard from "./SpotlightCard";
@@ -33,19 +30,9 @@ const defaultExperiences: ExperienceItem[] = [
   },
 ];
 
-export default function ExperienceSection() {
-  const [experiences, setExperiences] = useState<ExperienceItem[]>(defaultExperiences);
+export default function ExperienceSection({ items }: { items: ExperienceItem[] }) {
+  const experiences = items.length > 0 ? items : defaultExperiences;
 
-  useEffect(() => {
-    fetch("/api/admin/data")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && data.experiences && data.experiences.length > 0) {
-          setExperiences(data.experiences);
-        }
-      })
-      .catch((err) => console.error("Error fetching experiences:", err));
-  }, []);
   return (
     <section id="experience" className="py-10 md:py-24 border-t border-[#1e1e1e] relative">
       {/* Section Header */}

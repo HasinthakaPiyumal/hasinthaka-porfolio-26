@@ -1,10 +1,6 @@
-"use client";
-
-import { useState, useEffect } from "react";
 import { ArrowUpRight, Award } from "lucide-react";
 import AISparkleIcon from "./icons/AISparkleIcon";
 import SpotlightCard from "./SpotlightCard";
-import { motion } from "framer-motion";
 import type { ResearchItem } from "@/lib/data";
 
 const defaultResearchItems: ResearchItem[] = [
@@ -26,19 +22,9 @@ const defaultResearchItems: ResearchItem[] = [
   },
 ];
 
-export default function JournalSection() {
-  const [researchItems, setResearchItems] = useState<ResearchItem[]>(defaultResearchItems);
+export default function JournalSection({ items }: { items: ResearchItem[] }) {
+  const researchItems = items.length > 0 ? items : defaultResearchItems;
 
-  useEffect(() => {
-    fetch("/api/admin/data")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && data.research && data.research.length > 0) {
-          setResearchItems(data.research);
-        }
-      })
-      .catch((err) => console.error("Error fetching research:", err));
-  }, []);
   return (
     <div className="space-y-6">
       
@@ -84,19 +70,15 @@ export default function JournalSection() {
                 
                 {/* Badge Tag */}
                 {item.badgeType === "award" ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#568f5e]/15 border border-[#568f5e]/40 text-[#568f5e] text-[10px] sm:text-[11px] font-mono font-bold">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#568f5e]/15 border border-[#568f5e]/40 text-[#69ab73] text-[10px] sm:text-[11px] font-mono font-bold">
                     <Award size={12} />
                     <span>{item.badge}</span>
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#1d271f] border border-[#2e4431] text-[#69ab73] text-[10px] sm:text-[11px] font-mono font-semibold">
-                    <motion.span
-                      animate={{ opacity: [0.7, 1, 0.7] }}
-                      transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-                      className="inline-flex"
-                    >
+                    <span className="inline-flex animate-soft-pulse">
                       <AISparkleIcon size={12} />
-                    </motion.span>
+                    </span>
                     <span>{item.badge}</span>
                   </span>
                 )}

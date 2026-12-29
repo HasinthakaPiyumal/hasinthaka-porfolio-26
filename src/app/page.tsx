@@ -1,6 +1,4 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import { unstable_cache } from "next/cache";
 import SidebarNav from "@/components/SidebarNav";
 import HeroSection from "@/components/HeroSection";
 import ExperienceSection from "@/components/ExperienceSection";
@@ -10,79 +8,50 @@ import JournalSection from "@/components/JournalSection";
 import AwardsSection from "@/components/AwardsSection";
 import AboutSection from "@/components/AboutSection";
 import ContactSection from "@/components/ContactSection";
+import { defaultProjects } from "@/data/default-projects";
+import { getPortfolioDataAsync } from "@/lib/data";
 
-export default function Home() {
-  const [activeSection, setActiveSection] = useState("home");
+// The page is prerendered with its content, so visitors never wait on Redis.
+// Saving in the admin panel revalidates "/" right away; the interval is a safety net.
+const getCachedPortfolioData = unstable_cache(getPortfolioDataAsync, ["portfolio-data"], {
+  revalidate: 600,
+});
 
-  useEffect(() => {
-    const sectionIds = ["home", "experience", "work", "journal", "awards", "about", "contact"];
-    
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 250;
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-
-      // Bottom of page check -> highlight contact section
-      if (window.scrollY + windowHeight >= documentHeight - 50) {
-        setActiveSection("contact");
-        return;
-      }
-
-      // Top of page / Hero section check -> highlight home section
-      if (window.scrollY < 150) {
-        setActiveSection("home");
-        return;
-      }
-
-      for (let i = sectionIds.length - 1; i >= 0; i--) {
-        const section = document.getElementById(sectionIds[i]);
-        if (section) {
-          const rect = section.getBoundingClientRect();
-          const absoluteTop = rect.top + window.scrollY;
-          if (scrollPosition >= absoluteTop) {
-            setActiveSection(sectionIds[i]);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+export default async function Home() {
+  const data = await getCachedPortfolioData();
+  const allProjects = data.projects?.length ? data.projects : defaultProjects;
+  const projects = allProjects.filter((p) => p.status !== "Draft" && p.title?.trim());
 
   return (
     <div className="min-h-screen bg-[#0f0f0f] text-[#f0f0f0]">
       {/* Permanent Solid Black Desktop Navigation Sidebar & Mobile Header */}
-      <SidebarNav activeSection={activeSection} />
+      <SidebarNav />
 
       {/* Main Content Area (Offset by desktop sidebar width) */}
       <main className="md:ml-60 lg:ml-64">
         {/* Light Warm Beige Hero Section */}
-        <HeroSection />
+        <HeroSection hero={data.hero} />
 
         {/* Dark Charcoal Lower Sections - Solid Background */}
         <div className="relative z-10 bg-[#0f0f0f] px-5 sm:px-10 md:px-12 lg:px-16 max-w-[1440px] mx-auto">
-          <ExperienceSection />
-          <SelectedWorkSection />
-          <ApproachAndToolsSection />
-          
+          <ExperienceSection items={data.experiences ?? []} />
+          <SelectedWorkSection projects={projects} />
+          <ApproachAndToolsSection config={data.approachAndTools} />
+
           {/* Section 05: RESEARCH & PUBLICATIONS */}
           <div className="py-10 md:py-24 border-t border-[#1e1e1e]" id="journal">
-            <JournalSection />
+            <JournalSection items={data.research ?? []} />
           </div>
 
           {/* Section 06: HONORS & AWARDS */}
-          <AwardsSection />
+          <AwardsSection items={data.awards ?? []} />
 
           {/* Section 07: ABOUT ME */}
           <div className="py-10 md:py-24 border-t border-[#1e1e1e]" id="about">
-            <AboutSection />
+            <AboutSection about={data.about} />
           </div>
 
-          <ContactSection />
+          <ContactSection contact={data.contact} />
         </div>
       </main>
     </div>

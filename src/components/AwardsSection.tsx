@@ -1,7 +1,5 @@
-"use client";
-
-import { useState, useEffect } from "react";
 import { Award, Trophy, Medal, CheckCircle } from "lucide-react";
+import type { AwardItem } from "@/lib/data";
 
 const defaultAwards = [
   {
@@ -51,28 +49,19 @@ const defaultAwards = [
   },
 ];
 
-export default function AwardsSection() {
-  const [awardList, setAwardList] = useState(defaultAwards);
-
-  useEffect(() => {
-    fetch("/api/admin/data")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && data.awards && data.awards.length > 0) {
-          const dynamicAwards = data.awards.map((a: any, idx: number) => ({
-            num: idx + 1 < 10 ? `0${idx + 1}` : `${idx + 1}`,
-            title: a.title,
-            issuer: a.organization || a.category || "Honors & Recognition",
-            year: a.year,
-            description: a.description || `Honored in ${a.year} under ${a.category || "Excellence"}.`,
-            tag: a.category || "Award",
-            icon: Award,
-          }));
-          setAwardList(dynamicAwards);
-        }
-      })
-      .catch((err) => console.error("Error fetching awards data:", err));
-  }, []);
+export default function AwardsSection({ items }: { items: AwardItem[] }) {
+  const awardList =
+    items.length > 0
+      ? items.map((a, idx) => ({
+          num: String(idx + 1).padStart(2, "0"),
+          title: a.title,
+          issuer: a.organization || a.category || "Honors & Recognition",
+          year: a.year,
+          description: a.description || `Honored in ${a.year} under ${a.category || "Excellence"}.`,
+          tag: a.category || "Award",
+          icon: Award,
+        }))
+      : defaultAwards;
 
   return (
     <section id="awards" className="py-10 md:py-24 border-t border-[#1e1e1e] relative">

@@ -116,3 +116,77 @@
     box-shadow: 0 0 0 0 rgba(86, 143, 94, 0);
   }
 }
+
+/* Entrance: transform only. Fading in from opacity 0 would delay LCP. */
+.animate-rise {
+  animation: rise 0.5s ease-out both;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(12px);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.animate-soft-pulse {
+  animation: soft-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Track holds three identical copies, so one third is a full loop */
+.animate-marquee {
+  animation: marquee 12s linear infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-100% / 3));
+  }
+}
+
+/* Hero photo desaturates while scrolling away */
+@supports (animation-timeline: scroll()) {
+  .hero-backdrop {
+    animation: hero-fade linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 400px;
+  }
+}
+
+@keyframes hero-fade {
+  75% {
+    filter: grayscale(50%);
+  }
+  to {
+    filter: grayscale(50%);
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-fade-in,
+  .animate-soft-pulse,
+  .animate-marquee {
+    animation: none;
+  }
+}

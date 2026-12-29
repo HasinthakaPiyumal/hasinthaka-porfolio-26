@@ -1,13 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Image from "next/image";
 import { Menu, X } from "lucide-react";
-import { motion } from "framer-motion";
-
-interface SidebarNavProps {
-  activeSection: string;
-}
 
 const navItems = [
   { id: "home", label: "Home", num: "01" },
@@ -63,7 +57,55 @@ function TypewriterRole() {
   );
 }
 
-export default function SidebarNav({ activeSection }: SidebarNavProps) {
+function useActiveSection() {
+  const [activeSection, setActiveSection] = useState("home");
+
+  useEffect(() => {
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+
+      // Top of page / Hero section check -> highlight home section
+      if (window.scrollY < 150) {
+        setActiveSection("home");
+        return;
+      }
+
+      // Bottom of page check -> highlight contact section
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 50) {
+        setActiveSection("contact");
+        return;
+      }
+
+      for (let i = navItems.length - 1; i >= 0; i--) {
+        const section = document.getElementById(navItems[i].id);
+        if (section && section.getBoundingClientRect().top <= 250) {
+          setActiveSection(navItems[i].id);
+          break;
+        }
+      }
+    };
+
+    const handleScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return activeSection;
+}
+
+export default function SidebarNav() {
+  const activeSection = useActiveSection();
+  const activeIndex = navItems.findIndex((item) => item.id === activeSection);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -92,14 +134,15 @@ export default function SidebarNav({ activeSection }: SidebarNavProps) {
       <header className="md:hidden fixed top-0 left-0 right-0 z-50 bg-[#0d0d0d]/95 backdrop-blur-md border-b border-[#222222] px-5 py-3.5 flex items-center justify-between">
         <button
           onClick={() => scrollToSection("home")}
+          aria-label="Hasinthaka Piyumal, back to top"
           className="flex items-center gap-2.5 hover:opacity-90 transition-opacity cursor-pointer"
         >
           {/* <div className="relative w-8 h-8 rounded-lg  border border-[#222222] p-1 flex items-center justify-center shadow-md"> */}
           <div
             className="h-[38px] w-[38px] bg-[#568f5e] mask-contain mask-center mask-no-repeat drop-shadow-[0_0_8px_rgba(124,58,237,0.25)]"
             style={{
-              maskImage: "url('/logo-n.png')",
-              WebkitMaskImage: "url('/logo-n.png')",
+              maskImage: "url('/logo-n.webp')",
+              WebkitMaskImage: "url('/logo-n.webp')",
             }}
           />
           {/* </div> */}
@@ -127,14 +170,10 @@ export default function SidebarNav({ activeSection }: SidebarNavProps) {
                   className={`relative flex items-center gap-5 text-xl font-mono text-left transition-colors duration-200 ${isActive ? "text-[#568f5e] font-semibold" : "text-gray-400 hover:text-white"
                     }`}
                 >
-                  <span className="text-xs font-mono text-gray-500">{item.num}</span>
+                  <span className="text-xs font-mono text-gray-400">{item.num}</span>
                   <span>{item.label}</span>
                   {isActive && (
-                    <motion.span
-                      layoutId="mobileNavActiveDot"
-                      className="w-2 h-2 rounded-full bg-[#568f5e] ml-auto shadow-[0_0_8px_#568f5e]"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    />
+                    <span className="w-2 h-2 rounded-full bg-[#568f5e] ml-auto shadow-[0_0_8px_#568f5e]" />
                   )}
                 </button>
               );
@@ -143,7 +182,7 @@ export default function SidebarNav({ activeSection }: SidebarNavProps) {
 
           <div className="border-t border-[#222222] pt-6 flex flex-col gap-4 text-xs font-mono text-gray-400">
             <div className="bg-[#141414] border border-[#222222] p-4 rounded text-xs font-mono leading-relaxed">
-              <div className="text-gray-500 mb-1">hasinthaka@dev:~</div>
+              <div className="text-gray-400 mb-1">hasinthaka@dev:~</div>
               <div className="text-gray-400 mb-0.5">$ whoami</div>
               <TypewriterRole />
             </div>
@@ -158,14 +197,15 @@ export default function SidebarNav({ activeSection }: SidebarNavProps) {
           <div className="mb-12">
             <button
               onClick={() => scrollToSection("home")}
+          aria-label="Hasinthaka Piyumal, back to top"
               className="flex items-center gap-3 hover:opacity-90 transition-opacity group cursor-pointer"
             >
               {/* <div className="relative w-12 h-12 rounded-xl bg-[#9c9595] border border-[#222222] p-1.5 flex items-center justify-center shadow-lg group-hover:border-[#568f5e]/40 transition-colors"> */}
               <div
                 className="h-[38px] w-[38px] bg-[#568f5e] mask-contain mask-center mask-no-repeat drop-shadow-[0_0_8px_rgba(124,58,237,0.25)]"
                 style={{
-                  maskImage: "url('/logo-n.png')",
-                  WebkitMaskImage: "url('/logo-n.png')",
+                  maskImage: "url('/logo-n.webp')",
+                  WebkitMaskImage: "url('/logo-n.webp')",
                 }}
               />
               {/* </div> */}
@@ -174,35 +214,29 @@ export default function SidebarNav({ activeSection }: SidebarNavProps) {
 
           {/* Navigation Links */}
           <nav className="flex flex-col gap-5 relative">
+            {/* Active marker: slides one row (24px item + 20px gap) per section */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-6 pointer-events-none transition-transform duration-300 ease-out"
+              style={{ transform: `translateY(${activeIndex * 44}px)` }}
+            >
+              <span className="absolute right-0 top-[9px] w-1.5 h-1.5 rounded-full bg-[#568f5e] shadow-[0_0_6px_#568f5e]" />
+              {/* Razor-thin right edge active bar */}
+              <span className="absolute -right-7 lg:-right-8 inset-y-0 w-[2px] bg-[#568f5e] shadow-[0_0_10px_#568f5e]" />
+            </span>
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => scrollToSection(item.id)}
-                  className={`group relative flex items-center gap-4 text-sm font-mono text-left transition-all duration-200 py-0.5 ${isActive ? "text-[#568f5e] font-semibold" : "text-gray-400 hover:text-white"
+                  className={`group relative flex items-center gap-4 text-sm font-mono text-left transition-all duration-200 h-6 ${isActive ? "text-[#568f5e] font-semibold" : "text-gray-400 hover:text-white"
                     }`}
                 >
-                  <span className={`text-xs ${isActive ? "text-gray-400 font-normal" : "text-gray-600 group-hover:text-gray-400"}`}>
+                  <span className={`text-xs ${isActive ? "text-gray-400 font-normal" : "text-gray-400"}`}>
                     {item.num}
                   </span>
                   <span className="tracking-wide">{item.label}</span>
-
-                  {isActive && (
-                    <>
-                      <motion.span
-                        layoutId="desktopNavDot"
-                        className="w-1.5 h-1.5 rounded-full bg-[#568f5e] ml-auto shadow-[0_0_6px_#568f5e]"
-                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                      />
-                      {/* Razor-thin right edge active bar */}
-                      <motion.span
-                        layoutId="desktopNavActiveIndicator"
-                        className="absolute -right-7 lg:-right-8 top-0 bottom-0 w-[2px] bg-[#568f5e] shadow-[0_0_10px_#568f5e]"
-                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                      />
-                    </>
-                  )}
                 </button>
               );
             })}
@@ -213,7 +247,7 @@ export default function SidebarNav({ activeSection }: SidebarNavProps) {
         <div className="flex flex-col gap-5">
           {/* Mini Terminal Card */}
           <div className="bg-[#121212] border border-[#202020] p-4 rounded-md text-xs font-mono leading-relaxed text-gray-300">
-            <div className="text-gray-500 mb-1">hasinthakapiyumal@dev:~</div>
+            <div className="text-gray-400 mb-1">hasinthakapiyumal@dev:~</div>
             <div className="text-gray-400 mb-0.5">$ whoami</div>
             <TypewriterRole />
           </div>

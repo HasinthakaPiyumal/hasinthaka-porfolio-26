@@ -1,13 +1,11 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Search, X, ArrowUpRight, Code2 } from "lucide-react";
+import { Search, X, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import SpotlightCard from "./SpotlightCard";
-import type { Project } from "./SelectedWorkSection";
-import { ProjectThumbnailSlideshow } from "./SelectedWorkSection";
-
-const categories = ["All", "Backend & AI", "Full-Stack", "Mobile Apps", "Open Source"];
+import ProjectThumbnailSlideshow from "./ProjectThumbnailSlideshow";
+import type { Project } from "@/lib/data";
 
 interface ProjectArchiveModalProps {
   isOpen: boolean;
@@ -227,7 +225,7 @@ export function ProjectArchiveModal({
             </span>
             <button
               onClick={onClose}
-              className="px-4 sm:px-5 py-2 bg-[#568f5e] hover:bg-[#487a4f] text-white font-mono text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="px-4 sm:px-5 py-2 bg-[#4d7a54] hover:bg-[#426a49] text-white font-mono text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               Close Archive
             </button>

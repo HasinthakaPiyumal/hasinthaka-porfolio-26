@@ -23,6 +23,7 @@ const caveat = Caveat({
   variable: "--font-handwritten",
   subsets: ["latin"],
   display: "swap",
+  preload: false, // only used far below the fold
 });
 
 export const viewport: Viewport = {
